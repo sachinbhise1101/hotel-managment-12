@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Aura Grand Residency — Hotel Management System</title>
+    <meta
+      name="description"
+      content="Responsive Hotel Management System built with HTML5, CSS3, and Vanilla JavaScript using localStorage persistence, dual card/table room management, live booking billing, and printable GST invoices."
+    />
+    <meta property="og:title" content="Aura Grand Residency — Hotel Management System" />
+    <meta
+      property="og:description"
+      content="Front-desk hotel operations console with room inventory, guest check-in, live GST billing, and printable tax invoices."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Distinctive Hospitality Typography: Plus Jakarta Sans + DM Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Vanilla CSS Stylesheet (including @media print rules) -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Mobile Drawer Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop no-print" aria-hidden="true"></div>
+
+    <!-- Main Application Layout Shell -->
+    <div class="app-shell no-print">
+      <!-- Executive Navy Sidebar -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18" />
+              <path d="M5 21V7l8-4v18" />
+              <path d="M19 21V11l-6-4" />
+              <path d="M9 9h.01" />
+              <path d="M9 13h.01" />
+              <path d="M9 17h.01" />
+            </svg>
+          </div>
+          <span class="brand-name">Aura Grand Residency</span>
+          <button
+            type="button"
+            id="close-sidebar-btn"
+            class="icon-btn sidebar-close-btn"
+            aria-label="Close navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tab Navigation Links -->
+        <nav class="sidebar-nav" role="tablist" aria-label="Hotel Modules">
+          <button
+            type="button"
+            class="nav-item is-active"
+            data-tab="dashboard"
+            role="tab"
+            aria-selected="true"
+            aria-controls="view-dashboard"
+          >
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="7" height="9" x="3" y="3" rx="1" />
+              <rect width="7" height="5" x="14" y="3" rx="1" />
+              <rect width="7" height="9" x="14" y="12" rx="1" />
+              <rect width="7" height="5" x="3" y="16" rx="1" />
+            </svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-tab="rooms"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-rooms"
+          >
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 4v16" />
+              <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+              <path d="M2 17h20" />
+              <path d="M6 8v9" />
+            </svg>
+            <span>Rooms</span>
+            <span id="nav-available-count" class="nav-meta">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-tab="booking"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-booking"
+          >
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 2v4" />
+              <path d="M16 2v4" />
+              <rect width="18" height="18" x="3" y="4" rx="2" />
+              <path d="M3 10h18" />
+              <path d="M12 14v4" />
+              <path d="M10 16h4" />
+            </svg>
+            <span>New Booking</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-tab="bookings"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-bookings"
+          >
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6" />
+              <path d="M8 13h8" />
+              <path d="M8 17h5" />
+            </svg>
+            <span>Bookings &amp; History</span>
+            <span id="nav-active-guests-count" class="nav-meta">0</span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Utilities (Export JSON & Reset Demo Data) -->
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-label">Data Utilities</div>
+          <button type="button" id="btn-export-json" class="sidebar-util-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+            <span>Export JSON</span>
+          </button>
+          <button type="button" id="btn-reset-demo" class="sidebar-util-btn sidebar-util-danger">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>Reset Demo Data</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Workspace Main Column -->
+      <div class="workspace">
+        <!-- Clean Single-Row Top Header -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="open-sidebar-btn"
+              class="icon-btn mobile-menu-btn"
+              aria-label="Open navigation menu"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+            <div class="breadcrumb">
+              <span class="breadcrumb-root">Front Desk</span>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <h1 id="topbar-title" class="topbar-title">Dashboard</h1>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <button type="button" id="topbar-primary-btn" class="btn btn-primary">
+              New Booking
+            </button>
+          </div>
+        </header>
+
+        <!-- Dynamic Tab Viewport -->
+        <main class="main-content">
+          <!-- ================================================================
+               SECTION 1: DASHBOARD
+               ================================================================ -->
+          <section
+            id="view-dashboard"
+            class="view-section is-active"
+            role="tabpanel"
+            aria-labelledby="topbar-title"
+          >
+            <!-- Friendly Front-Desk Welcome & Quick Actions Strip -->
+            <div class="dashboard-welcome">
+              <div class="welcome-copy">
+                <div class="welcome-meta">
+                  <span id="dashboard-date-label" class="date-stamp"></span>
+                  <span aria-hidden="true">·</span>
+                  <span>Front Desk Operations</span>
+                </div>
+                <h2 id="dashboard-greeting" class="section-heading">Welcome to Aura Grand Residency</h2>
+                <p id="dashboard-live-summary" class="section-subtitle">
+                  Live room availability, active guest stays, and cumulative revenue.
+                </p>
+              </div>
+              <div class="quick-actions-row">
+                <button type="button" class="btn btn-primary" data-quick-action="new-booking">
+                  Check In Guest
+                </button>
+                <button type="button" class="btn btn-secondary" data-quick-action="add-room">
+                  Add Room
+                </button>
+                <button type="button" class="btn btn-secondary" data-quick-action="view-available">
+                  Available Rooms
+                </button>
+              </div>
+            </div>
+
+            <!-- 5 Interactive Live KPI Cards (click any card to jump to that filtered view) -->
+            <div class="kpi-grid" id="kpi-grid">
+              <button type="button" class="kpi-card kpi-card-interactive" data-kpi-jump="all-rooms">
+                <div class="kpi-label">Total Rooms</div>
+                <div class="kpi-value tabular-nums" id="kpi-total-rooms">0</div>
+                <div class="kpi-foot">
+                  <span class="kpi-subtext" id="kpi-maintenance-note">0 in maintenance</span>
+                  <span class="kpi-action-hint">View all →</span>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card kpi-card-interactive" data-kpi-jump="available-rooms">
+                <div class="kpi-label">Available Rooms</div>
+                <div class="kpi-value tabular-nums text-available" id="kpi-available-rooms">0</div>
+                <div class="kpi-foot">
+                  <span class="kpi-subtext">Ready for check-in</span>
+                  <span class="kpi-action-hint">Filter →</span>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card kpi-card-interactive" data-kpi-jump="occupied-rooms">
+                <div class="kpi-label">Occupied Rooms</div>
+                <div class="kpi-value tabular-nums text-occupied" id="kpi-occupied-rooms">0</div>
+                <div class="kpi-foot">
+                  <span class="kpi-subtext" id="kpi-occupancy-rate">0% occupancy</span>
+                  <span class="kpi-action-hint">Filter →</span>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card kpi-card-interactive" data-kpi-jump="active-guests">
+                <div class="kpi-label">Active Guests</div>
+                <div class="kpi-value tabular-nums" id="kpi-active-guests">0</div>
+                <div class="kpi-foot">
+                  <span class="kpi-subtext">Currently staying</span>
+                  <span class="kpi-action-hint">Check-out →</span>
+                </div>
+              </button>
+
+              <button type="button" class="kpi-card kpi-card-interactive" data-kpi-jump="all-bookings">
+                <div class="kpi-label">Total Revenue</div>
+                <div class="kpi-value tabular-nums" id="kpi-total-revenue">₹0</div>
+                <div class="kpi-foot">
+                  <span class="kpi-subtext" id="kpi-settled-note">Incl. 12% GST</span>
+                  <span class="kpi-action-hint">Invoices →</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Ready for Check-In Visual Room Showcase -->
+            <div class="panel dashboard-rooms-panel">
+              <div class="panel-header">
+                <div>
+                  <h3 class="panel-title">Ready for Check-In</h3>
+                  <p class="panel-subtitle">Pick any available room below to start a guest check-in in one click</p>
+                </div>
+                <button type="button" class="link-btn" data-quick-action="view-available">
+                  See all available rooms
+                </button>
+              </div>
+              <div id="dashboard-available-rooms" class="featured-rooms-grid"></div>
+            </div>
+
+            <!-- Dashboard Lower Asymmetric Grid -->
+            <div class="dashboard-split">
+              <!-- Recent Check-Ins Panel -->
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Recent Check-Ins &amp; Stays</h3>
+                    <p class="panel-subtitle">Latest reservations and active front-desk departures</p>
+                  </div>
+                  <button type="button" class="link-btn" data-nav-jump="bookings">
+                    View all bookings
+                  </button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table responsive-stack-table">
+                    <thead>
+                      <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Stay Dates</th>
+                        <th class="text-right">Total (₹)</th>
+                        <th>Status</th>
+                        <th class="text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashboard-recent-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Room Category Breakdown Panel -->
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Inventory by Room Type</h3>
+                    <p class="panel-subtitle">Availability across categories</p>
+                  </div>
+                  <button type="button" class="link-btn" data-nav-jump="rooms">
+                    Manage rooms
+                  </button>
+                </div>
+                <div id="dashboard-type-breakdown" class="type-breakdown-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SECTION 2: ROOM MANAGEMENT
+               ================================================================ -->
+          <section id="view-rooms" class="view-section" role="tabpanel" hidden>
+            <div class="section-intro">
+              <div>
+                <h2 class="section-heading">Room Inventory</h2>
+                <p class="section-subtitle">
+                  Add, update, or filter rooms across Single, Double, Deluxe, and Suite categories.
+                </p>
+              </div>
+            </div>
+
+            <!-- Filter & View Toggle Toolbar -->
+            <div class="toolbar">
+              <div class="toolbar-filters">
+                <div class="filter-field">
+                  <label for="filter-room-type" class="sr-only">Filter by Room Type</label>
+                  <select id="filter-room-type" class="form-select">
+                    <option value="All">All Room Types</option>
+                    <option value="Single">Single</option>
+                    <option value="Double">Double</option>
+                    <option value="Deluxe">Deluxe</option>
+                    <option value="Suite">Suite</option>
+                  </select>
+                </div>
+
+                <div class="filter-field">
+                  <label for="filter-room-status" class="sr-only">Filter by Room Status</label>
+                  <select id="filter-room-status" class="form-select">
+                    <option value="All">All Statuses</option>
+                    <option value="Available">Available</option>
+                    <option value="Occupied">Occupied</option>
+                    <option value="Maintenance">Maintenance</option>
+                  </select>
+                </div>
+
+                <span id="rooms-count-label" class="toolbar-meta">0 rooms</span>
+              </div>
+
+              <div class="toolbar-actions">
+                <!-- Cards / Table Segmented Toggle -->
+                <div class="segmented-control" role="group" aria-label="Room display layout">
+                  <button
+                    type="button"
+                    class="segment-btn is-active"
+                    data-room-view="cards"
+                    aria-pressed="true"
+                  >
+                    Cards
+                  </button>
+                  <button
+                    type="button"
+                    class="segment-btn"
+                    data-room-view="table"
+                    aria-pressed="false"
+                  >
+                    Table
+                  </button>
+                </div>
+
+                <button type="button" id="btn-open-add-room" class="btn btn-primary">
+                  Add Room
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic Room Cards Grid or Structured Data Table -->
+            <div id="rooms-container"></div>
+          </section>
+
+          <!-- ================================================================
+               SECTION 3: NEW BOOKING & CHECK-IN
+               ================================================================ -->
+          <section id="view-booking" class="view-section" role="tabpanel" hidden>
+            <div class="section-intro">
+              <div>
+                <h2 class="section-heading">New Booking &amp; Check-In</h2>
+                <p class="section-subtitle">
+                  Assign an available room, verify guest identification, and review itemized GST charges before check-in.
+                </p>
+              </div>
+            </div>
+
+            <div class="booking-layout">
+              <!-- Booking Entry Form -->
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Guest &amp; Reservation Details</h3>
+                    <p class="panel-subtitle">Only rooms currently marked Available appear below</p>
+                  </div>
+                </div>
+
+                <form id="new-booking-form" class="form-body" novalidate>
+                  <div id="booking-form-error" class="inline-alert" role="alert" hidden></div>
+
+                  <div class="form-group">
+                    <label for="booking-room-select" class="form-label">
+                      Select Available Room <span class="req">*</span>
+                    </label>
+                    <select id="booking-room-select" name="roomId" class="form-select" required></select>
+                    <p id="booking-no-rooms-hint" class="form-hint" hidden>
+                      All rooms are currently Occupied or in Maintenance. Check out a guest or add a room first.
+                    </p>
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="booking-guest-name" class="form-label">
+                        Guest Full Name <span class="req">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        id="booking-guest-name"
+                        name="guestName"
+                        class="form-input"
+                        placeholder="e.g., Ananya Verma"
+                        autocomplete="name"
+                        required
+                      />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="booking-phone" class="form-label">
+                        Phone Number <span class="req">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        id="booking-phone"
+                        name="phone"
+                        class="form-input"
+                        placeholder="e.g., +91 98765 43210"
+                        autocomplete="tel"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="booking-id-proof" class="form-label">
+                      Government ID Proof <span class="req">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      id="booking-id-proof"
+                      name="idProof"
+                      class="form-input"
+                      placeholder="e.g., Aadhaar - 5412 8901 3345 or Passport - P8421903"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label for="booking-checkin" class="form-label">
+                        Check-In Date <span class="req">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        id="booking-checkin"
+                        name="checkIn"
+                        class="form-input tabular-nums"
+                        required
+                      />
+                    </div>
+
+                    <div class="form-group">
+                      <label for="booking-checkout" class="form-label">
+                        Check-Out Date <span class="req">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        id="booking-checkout"
+                        name="checkOut"
+                        class="form-input tabular-nums"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="button" id="btn-clear-booking-form" class="btn btn-secondary">
+                      Clear Form
+                    </button>
+                    <button type="submit" id="btn-submit-booking" class="btn btn-primary">
+                      Confirm Check-In
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Live Bill Summary Card -->
+              <aside class="panel summary-panel" aria-label="Live Bill Summary">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Live Tariff Summary</h3>
+                    <p class="panel-subtitle">Updates automatically as room or dates change</p>
+                  </div>
+                </div>
+
+                <div class="summary-body">
+                  <!-- Selected Room Photo Preview -->
+                  <div id="summary-room-photo-wrap" class="summary-photo-wrap" hidden></div>
+
+                  <div class="summary-room-box">
+                    <div class="summary-room-kicker">Selected Room</div>
+                    <div id="summary-room-title" class="summary-room-title">No room selected</div>
+                    <div id="summary-room-amenities" class="summary-room-amenities"></div>
+                    <div id="summary-room-rate" class="summary-room-rate tabular-nums">₹0 / night</div>
+                  </div>
+
+                  <div id="summary-date-warning" class="inline-alert" role="status" hidden>
+                    Check-Out date must be strictly after Check-In date.
+                  </div>
+
+                  <dl class="bill-breakdown">
+                    <div class="bill-row">
+                      <dt>Check-In</dt>
+                      <dd id="summary-checkin" class="tabular-nums">—</dd>
+                    </div>
+                    <div class="bill-row">
+                      <dt>Check-Out</dt>
+                      <dd id="summary-checkout" class="tabular-nums">—</dd>
+                    </div>
+                    <div class="bill-row">
+                      <dt>Duration</dt>
+                      <dd id="summary-nights" class="tabular-nums">0 nights</dd>
+                    </div>
+                    <div class="bill-divider"></div>
+                    <div class="bill-row">
+                      <dt>Room Tariff Subtotal</dt>
+                      <dd id="summary-base-amount" class="tabular-nums">₹0</dd>
+                    </div>
+                    <div class="bill-row">
+                      <dt>CGST (6%)</dt>
+                      <dd id="summary-cgst" class="tabular-nums">₹0</dd>
+                    </div>
+                    <div class="bill-row">
+                      <dt>SGST (6%)</dt>
+                      <dd id="summary-sgst" class="tabular-nums">₹0</dd>
+                    </div>
+                    <div class="bill-divider"></div>
+                    <div class="bill-row bill-total-row">
+                      <dt>Estimated Grand Total</dt>
+                      <dd id="summary-grand-total" class="tabular-nums">₹0</dd>
+                    </div>
+                  </dl>
+
+                  <p class="summary-footnote">
+                    Checking in automatically marks the selected room as Occupied and saves the reservation to browser storage.
+                  </p>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SECTION 4: BOOKINGS, CHECK-OUT & HISTORY
+               ================================================================ -->
+          <section id="view-bookings" class="view-section" role="tabpanel" hidden>
+            <div class="section-intro">
+              <div>
+                <h2 class="section-heading">Bookings &amp; History</h2>
+                <p class="section-subtitle">
+                  Search reservations, check out active guests, and print itemized GST tax invoices.
+                </p>
+              </div>
+            </div>
+
+            <!-- Search & Status Filter Toolbar -->
+            <div class="toolbar">
+              <div class="toolbar-filters toolbar-filters-grow">
+                <div class="search-input-wrap">
+                  <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <label for="bookings-search-input" class="sr-only">
+                    Search bookings by guest name or room number
+                  </label>
+                  <input
+                    type="search"
+                    id="bookings-search-input"
+                    class="form-input search-input"
+                    placeholder="Search by guest name, room number, or invoice ID..."
+                  />
+                </div>
+              </div>
+
+              <div class="toolbar-actions">
+                <div class="segmented-control" role="group" aria-label="Filter bookings by status">
+                  <button
+                    type="button"
+                    class="segment-btn is-active"
+                    data-booking-status="All"
+                    aria-pressed="true"
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    class="segment-btn"
+                    data-booking-status="Checked-In"
+                    aria-pressed="false"
+                  >
+                    Checked-In
+                  </button>
+                  <button
+                    type="button"
+                    class="segment-btn"
+                    data-booking-status="Checked-Out"
+                    aria-pressed="false"
+                  >
+                    Checked-Out
+                  </button>
+                </div>
+                <span id="bookings-count-label" class="toolbar-meta">0 records</span>
+              </div>
+            </div>
+
+            <!-- Bookings Ledger Table -->
+            <div class="panel">
+              <div class="table-wrap">
+                <table class="data-table responsive-stack-table">
+                  <thead>
+                    <tr>
+                      <th>Invoice ID</th>
+                      <th>Guest Details</th>
+                      <th>Room</th>
+                      <th>Check-In / Out</th>
+                      <th class="text-right">Nights</th>
+                      <th class="text-right">Total (₹)</th>
+                      <th>Status</th>
+                      <th class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bookings-tbody"></tbody>
+                </table>
+              </div>
+              <div id="bookings-empty-state" class="empty-state" hidden>
+                <p class="empty-title">No matching bookings found</p>
+                <p class="empty-subtitle">
+                  Try clearing your search filter or check in a new guest.
+                </p>
+                <button type="button" id="btn-reset-booking-filters" class="btn btn-secondary">
+                  Reset Filters
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Mobile Thumb-Zone Bottom Tab Bar (visible on <= 680px) -->
+    <nav class="mobile-bottom-nav no-print" aria-label="Mobile Navigation">
+      <button
+        type="button"
+        class="mobile-tab-btn is-active"
+        data-tab="dashboard"
+        aria-current="page"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="7" height="9" x="3" y="3" rx="1" />
+          <rect width="7" height="5" x="14" y="3" rx="1" />
+          <rect width="7" height="9" x="14" y="12" rx="1" />
+          <rect width="7" height="5" x="3" y="16" rx="1" />
+        </svg>
+        <span>Dashboard</span>
+      </button>
+
+      <button type="button" class="mobile-tab-btn" data-tab="rooms">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 4v16" />
+          <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+          <path d="M2 17h20" />
+          <path d="M6 8v9" />
+        </svg>
+        <span>Rooms</span>
+      </button>
+
+      <button type="button" class="mobile-tab-btn" data-tab="booking">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 2v4" />
+          <path d="M16 2v4" />
+          <rect width="18" height="18" x="3" y="4" rx="2" />
+          <path d="M3 10h18" />
+          <path d="M12 14v4" />
+          <path d="M10 16h4" />
+        </svg>
+        <span>Book</span>
+      </button>
+
+      <button type="button" class="mobile-tab-btn" data-tab="bookings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M14 2v6h6" />
+          <path d="M8 13h8" />
+          <path d="M8 17h5" />
+        </svg>
+        <span>Bookings</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================================
+         MODAL 1: ADD / EDIT ROOM MODAL
+         ====================================================================== -->
+    <div
+      id="room-modal"
+      class="modal-overlay no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="room-modal-title"
+      hidden
+    >
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h2 id="room-modal-title" class="modal-title">Add New Room</h2>
+          <button
+            type="button"
+            class="icon-btn"
+            data-close-modal="room-modal"
+            aria-label="Close room modal"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="room-form" class="modal-body" novalidate>
+          <input type="hidden" id="room-id-input" name="id" />
+          <div id="room-form-error" class="inline-alert" role="alert" hidden></div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="room-number-input" class="form-label">
+                Room Number <span class="req">*</span>
+              </label>
+              <input
+                type="text"
+                id="room-number-input"
+                name="roomNumber"
+                class="form-input tabular-nums"
+                placeholder="e.g., 303"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="room-type-input" class="form-label">
+                Room Type <span class="req">*</span>
+              </label>
+              <select id="room-type-input" name="type" class="form-select" required>
+                <option value="Single">Single</option>
+                <option value="Double">Double</option>
+                <option value="Deluxe">Deluxe</option>
+                <option value="Suite">Suite</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="room-price-input" class="form-label">
+                Price / Night (₹) <span class="req">*</span>
+              </label>
+              <input
+                type="number"
+                id="room-price-input"
+                name="pricePerNight"
+                class="form-input tabular-nums"
+                min="100"
+                step="50"
+                placeholder="e.g., 4500"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="room-status-input" class="form-label">
+                Status <span class="req">*</span>
+              </label>
+              <select id="room-status-input" name="status" class="form-select" required>
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-close-modal="room-modal"
+            >
+              Cancel
+            </button>
+            <button type="submit" id="room-form-submit-btn" class="btn btn-primary">
+              Save Room
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 2: PRINTABLE GST TAX INVOICE MODAL
+         ====================================================================== -->
+    <div
+      id="invoice-modal"
+      class="modal-overlay invoice-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="invoice-modal-heading"
+      hidden
+    >
+      <div class="modal-card modal-invoice">
+        <!-- Non-Printable Modal Header Bar -->
+        <div class="modal-header no-print">
+          <h2 id="invoice-modal-heading" class="modal-title">Guest Tax Invoice</h2>
+          <button
+            type="button"
+            class="icon-btn"
+            data-close-modal="invoice-modal"
+            aria-label="Close invoice modal"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Printable Invoice Receipt Sheet -->
+        <div id="invoice-print-area" class="invoice-sheet">
+          <!-- Populated dynamically by js/ui.js -->
+        </div>
+
+        <!-- Non-Printable Action Footer -->
+        <div class="modal-footer no-print">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-close-modal="invoice-modal"
+          >
+            Close
+          </button>
+          <button type="button" id="btn-print-invoice" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect width="12" height="8" x="6" y="14" />
+            </svg>
+            <span>Print Invoice</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MODAL 3: REUSABLE CONFIRMATION DIALOG (Delete Room / Reset Demo Data)
+         ====================================================================== -->
+    <div
+      id="confirm-modal"
+      class="modal-overlay no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+      hidden
+    >
+      <div class="modal-card modal-xs">
+        <div class="modal-header">
+          <h2 id="confirm-modal-title" class="modal-title">Confirm Action</h2>
+          <button
+            type="button"
+            class="icon-btn"
+            data-close-modal="confirm-modal"
+            aria-label="Close confirmation dialog"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="confirm-modal-message" class="confirm-message"></p>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-close-modal="confirm-modal"
+            >
+              Cancel
+            </button>
+            <button type="button" id="confirm-modal-action-btn" class="btn btn-danger">
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Non-Blocking Toast Notification Container -->
+    <div id="toast-container" class="toast-container no-print" aria-live="polite"></div>
+
+    <!-- Modular Vanilla JavaScript Files (zero build step, works on file:// & HTTP) -->
+    <script src="js/storage.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <script src="js/ui.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Aura Grand Residency — Hotel Management System",
+  "description": "Responsive Hotel Management System built with HTML5, CSS3, and Vanilla JavaScript using localStorage persistence, dual card/table room management, live booking billing, and printable GST invoices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
